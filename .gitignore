@@ -42,3 +42,16 @@ id_ed25519
 
 # --- App Data ---
 services/kafka-connect/cassandra_data/
+
+# --- Rendered cluster secrets (untracked 2026-11-29; the live Talos cluster's CA keys) ---
+# Rendered machine configs are orphans: terraform's talos provider generates and applies them in-memory.
+# Restore copies from Vaultwarden (folder ilab-infrastructure, "Backed up by ~/bin/secrets-to-vault").
+services/talos/terraform/controlplane.yaml
+services/talos/terraform/worker.yaml
+services/k8s/controlplane.yaml
+services/k8s/worker.yaml
+**/manifests/secrets.yaml
+# 59 MB vendored binary
+services/talos/terraform/kubectl
+# bw CLI local state that was copied into the repo dir
+.config/
