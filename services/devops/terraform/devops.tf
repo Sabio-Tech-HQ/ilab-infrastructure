@@ -1,6 +1,6 @@
 resource "proxmox_virtual_environment_vm" "devops" {
   name      = "devops"
-  node_name = "ilab-node-01"
+  node_name = "ilab-node-03"
   vm_id     = 136
   bios      = "seabios"
 
@@ -10,12 +10,12 @@ resource "proxmox_virtual_environment_vm" "devops" {
   on_boot         = true
 
   cpu {
-    cores = 4
+    cores = 12
     type  = "x86-64-v2-AES"
   }
 
   memory {
-    dedicated = 8192
+    dedicated = 24576
   }
 
   operating_system {

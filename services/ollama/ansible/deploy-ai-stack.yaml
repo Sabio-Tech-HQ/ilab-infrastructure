@@ -1,5 +1,5 @@
-- name: Deploy AI Stack (OpenRouter & Open WebUI) via Docker
-  hosts: ollama
+- name: Deploy AI Stack (Ollama, MCPO & Open WebUI) via Docker
+  hosts: devops
   become: yes
 
   vars:
@@ -120,7 +120,7 @@
                 - ollama_data:/root/.ollama
               environment:
                 - OLLAMA_HOST=0.0.0.0
-                - OLLAMA_NUM_THREADS=16
+                - OLLAMA_NUM_THREADS=12
 
             mcpo:
               image: ghcr.io/open-webui/mcpo:main
