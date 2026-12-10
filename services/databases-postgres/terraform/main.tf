@@ -42,3 +42,21 @@ resource "postgresql_database" "paperless" {
   name  = "paperless"
   owner = postgresql_role.paperless.name
 }
+
+resource "postgresql_role" "pacs" {
+  name     = "pacs"
+  login    = true
+  password = var.pacs_db_password
+}
+
+resource "postgresql_database" "pacs" {
+  name  = "pacs"
+  owner = postgresql_role.pacs.name
+}
+
+resource "postgresql_role" "pacs_repl" {
+  name        = "pacs_repl"
+  login       = true
+  replication = true
+  password    = var.pacs_repl_password
+}

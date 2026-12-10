@@ -25,6 +25,7 @@
           - host    all             all             10.10.2.0/24            md5
           - host    all             all             127.0.0.1/32            scram-sha-256
           - host    all             postgres        0.0.0.0/0               scram-sha-256
+          - host    pacs           pacs_repl       172.31.0.0/16           scram-sha-256
 
   tasks:
     - name: Ensure apt keyrings directory exists

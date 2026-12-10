@@ -26,3 +26,15 @@ variable "paperless_db_password" {
   type        = string
   sensitive   = true
 }
+
+variable "pacs_db_password" {
+  description = "Password for the PACS demo PostgreSQL user"
+  type        = string
+  sensitive   = true
+}
+
+variable "pacs_repl_password" {
+  description = "Password for the PACS replication role (logical replication out of the cluster)"
+  type        = string
+  sensitive   = true
+}
