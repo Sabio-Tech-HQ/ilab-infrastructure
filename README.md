@@ -1,61 +1,21 @@
-# iLab Infrastructure 🚀
+# iLab Infrastructure
 
-Central repository for managing the High Availability lab environment using **Ansible** and **Terraform**.
+Infrastructure as code and configuration for the Sabio Tech home lab, run from `devops` (10.10.10.216, VM 136).
 
-## 🌐 Network Map (The Source of Truth)
+## Current estate: `pve-ha-cluster`
 
-| Service | Component | IP Address | Hostname | Role |
-| :--- | :--- | :--- | :--- | :--- |
-| **Postgres HA** | **Virtual IP (VIP)** | **10.10.10.200** | `db-vip` | Entry Point |
-| | HAProxy 01 | 10.10.10.204 | `haproxy-01` | Load Balancer |
-| | HAProxy 02 | 10.10.10.205 | `haproxy-02` | Load Balancer (Backup) |
-| | Database 01 | 10.10.10.201 | `postgres-01` | Patroni Node |
-| | Database 02 | 10.10.10.202 | `postgres-02` | Patroni Node |
-| | Database 03 | 10.10.10.203 | `postgres-03` | Patroni Node |
-| **DevOps** | Management VM | 10.10.10.216 | `devops` | Ansible/TF Controller |
+Three Proxmox VE 9.3 nodes, `proxmox-01|02|03` at 10.10.10.101|102|103, with one Ceph pool (`ceph-vm`, 3x replicated) holding every guest disk and HA enabled for every guest. Guests back up nightly to Proxmox Backup Server (VM 900, datastore `nas-datastore` on the NAS). NAS shares and the UniFi gateway configuration are copied offsite to S3 nightly from devops (`~/bin/s3-backup.py` there).
 
----
+The cluster was rebuilt by hand on 2026-12-17, so its configuration is **exported to git, not provisioned from it**:
 
-## 🛠 Project Structure
-- `databases/postgres-ha/ansible`: Playbooks for Keepalived, Patroni, and Docker.
-- `databases/postgres-ha/terraform`: Postgres DBs, Roles, and Permissions logic.
+- `services/proxmox/cluster/` — a plain-text export of `/etc/pve` (storage, backup jobs, users and ACLs, HA resources, every VM and container config) plus each node's network and apt sources. `services/proxmox/cluster/export.sh` refreshes it; its README lists what is deliberately left out.
 
----
+## Everything else under `services/` is the first-build record
 
-## 🚀 Quick Commands
+`services/<name>/` holds the Terraform and Ansible that created each guest of the previous estate during 2026. None of it has been applied since the rebuild, and several of those guests no longer exist. Treat it as a record of how a guest was built, not as the state of the cluster. The same goes for `ansible/`, `terraform/`, `INFRASTRUCTURE_DOCUMENTATION.md` and the git-ignored `inventory.ini`.
 
-### 🏗️ Terraform (Database Schema & Users)
-*Run from `databases/postgres-ha/terraform/`*
-```bash
-# Preview changes without applying
-terraform plan
+Still current: `services/wireguard/` (the site-to-site tunnel to AWS) and `services/*-gateway/` (the EC2 nginx vhosts in front of the public names).
 
-# Apply changes (creates DBs, Users, etc.)
-terraform apply
+## Secrets
 
-# See current state of resources
-terraform show
-```
-### 🤖 Ansible (Infrastructure Maintenance)
-*Run these from the project root.*
-
-```bash
-# Check if all nodes are alive
-ansible all -i databases/postgres-ha/ansible/hosts.ini -m ping
-
-# Apply a new Patroni configuration change
-ansible-playbook -i databases/postgres-ha/ansible/hosts.ini databases/postgres-ha/ansible/apply_config.yml -K
-
-# Rolling restart of the cluster (safe maintenance)
-ansible-playbook -i databases/postgres-ha/ansible/hosts.ini databases/postgres-ha/ansible/rolling_restart.yml -K
-```
-
-### 🐘 Postgres Cluster Management (Patroni)
-*Run these from the project root.*
-```bash
-# View cluster status (Run from DevOps VM)
-ansible postgres_nodes -i databases/postgres-ha/ansible/hosts.ini -m shell -a "sudo patronictl list" -K
-
-# Manually failover to a different node
-ansible postgres-01 -i databases/postgres-ha/ansible/hosts.ini -m shell -a "sudo patronictl failover" -K
-```
+None belong in this repository. `*.tfvars`, Terraform state, keys and `.env` files are ignored, and the one tracked `secrets.yml` is ansible-vault encrypted. Credentials live in Vaultwarden (`~/bin/vw '<item>'` on devops), in `ansible/vaults/legacy-vault.yml`, or in files under `~/.config` on devops; `~/bin/secrets-to-vault`, `~/bin/infra-secrets-to-vault` and `~/bin/ssh-keys-to-vault` copy them to the vault.

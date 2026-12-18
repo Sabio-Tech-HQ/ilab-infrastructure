@@ -1,0 +1,17 @@
+auto lo
+iface lo inet loopback
+
+iface enp4s0 inet manual
+
+auto vmbr0
+iface vmbr0 inet static
+        address 10.10.10.103/24
+        gateway 10.10.10.1
+        bridge-ports enp4s0
+        bridge-stp off
+        bridge-fd 0
+
+auto enp4s0.3
+iface enp4s0.3 inet static
+        address 10.10.2.103/24
+        mtu 9000
