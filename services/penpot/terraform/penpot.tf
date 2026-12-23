@@ -1,16 +1,16 @@
 resource "proxmox_virtual_environment_container" "penpot" {
   description  = "Penpot LXC"
-  node_name    = "ilab-node-03"
+  node_name    = "proxmox-03"
   vm_id        = 352
   unprivileged = true
 
   operating_system {
-    template_file_id = "jtnas:vztmpl/lxc-ubuntu-24.04-standard_24.04-2_amd64.tar.zst"
+    template_file_id = "local:vztmpl/ubuntu-26.04-standard_26.04-1_amd64.tar.zst"
     type             = "ubuntu"
   }
 
   disk {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     size         = 25
   }
 

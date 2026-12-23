@@ -1,7 +1,10 @@
 resource "proxmox_virtual_environment_vm" "vaultwarden_cluster" {
   count     = 3
   name      = "vaultwarden-0${count.index + 1}"
-  node_name = "ilab-node-03" 
+  # Live VM ids (restored estate): vaultwarden-01=112@proxmox-01, -02=129@proxmox-03, -03=128@proxmox-03.
+  # node_name is single-valued with count (node drift is ignored below — HA moves them anyway).
+  vm_id     = [112, 129, 128][count.index]
+  node_name = "proxmox-03"
 
   # Enable the QEMU guest agent now that it's installed in the guest
   agent {
@@ -13,7 +16,7 @@ resource "proxmox_virtual_environment_vm" "vaultwarden_cluster" {
   }
 
   initialization {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
 
     ip_config {
       ipv4 {

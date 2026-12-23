@@ -1,6 +1,6 @@
 resource "proxmox_virtual_environment_vm" "wireguard_vpn" {
   name      = "wireguard"
-  node_name = "ilab-node-01"
+  node_name = "proxmox-03"
   vm_id     = 110
 
   # Match the existing BIOS hardware
@@ -28,7 +28,7 @@ resource "proxmox_virtual_environment_vm" "wireguard_vpn" {
   }
 
   disk {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     interface    = "scsi0"
     size         = 10
     file_format  = "raw"
@@ -39,7 +39,7 @@ resource "proxmox_virtual_environment_vm" "wireguard_vpn" {
 
   # EFI disk settings that prevent "Force Replacement"
   efi_disk {
-    datastore_id      = "vmstore"
+    datastore_id      = "ceph-vm"
     file_format       = "raw"
     pre_enrolled_keys = true  
     type              = "4m"    

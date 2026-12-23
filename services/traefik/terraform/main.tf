@@ -1,8 +1,8 @@
 resource "proxmox_virtual_environment_vm" "traefik_vms" {
   for_each = {
-    "traefik-01" = { id = 113, ip = "10.10.10.16", node = "ilab-node-03" }
-    "traefik-02" = { id = 105, ip = "10.10.10.17", node = "ilab-node-02" }
-    "traefik-03" = { id = 114, ip = "10.10.10.18", node = "ilab-node-02" }
+    "traefik-01" = { id = 113, ip = "10.10.10.16", node = "proxmox-01" }
+    "traefik-02" = { id = 105, ip = "10.10.10.17", node = "proxmox-03" }
+    "traefik-03" = { id = 114, ip = "10.10.10.18", node = "proxmox-03" }
   }
 
   name      = each.key
@@ -20,12 +20,12 @@ resource "proxmox_virtual_environment_vm" "traefik_vms" {
   }
 
   efi_disk {
-    datastore_id      = "vmstore"
+    datastore_id      = "ceph-vm"
     pre_enrolled_keys = true
   }
 
   disk {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     interface    = "scsi0"
     size         = 20
   }
@@ -36,7 +36,7 @@ resource "proxmox_virtual_environment_vm" "traefik_vms" {
   }
 
   initialization {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     
     ip_config {
       ipv4 {

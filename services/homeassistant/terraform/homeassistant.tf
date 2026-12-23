@@ -1,6 +1,6 @@
 resource "proxmox_virtual_environment_vm" "hass" {
   name      = "home-assistant"
-  node_name = "ilab-node-01"
+  node_name = "proxmox-01"
   vm_id     = 100
   bios      = "ovmf"
   machine   = "q35"
@@ -26,13 +26,13 @@ resource "proxmox_virtual_environment_vm" "hass" {
   }
 
   efi_disk {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     file_format  = "raw"
     type         = "4m"
   }
 
   disk {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     file_format  = "raw"
     interface    = "scsi0"
     size         = 32

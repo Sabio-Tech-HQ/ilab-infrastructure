@@ -1,6 +1,6 @@
 resource "proxmox_virtual_environment_vm" "jellyfin" {
   name      = "jellyfin"
-  node_name = "ilab-node-02"
+  node_name = "proxmox-01"
   vm_id     = 104
   
   # Set to q35 and ovmf as identified in plan
@@ -25,7 +25,7 @@ resource "proxmox_virtual_environment_vm" "jellyfin" {
   }
 
   disk {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     interface    = "scsi0"
     size         = 40
     file_format  = "raw"
@@ -35,7 +35,7 @@ resource "proxmox_virtual_environment_vm" "jellyfin" {
   }
 
   efi_disk {
-    datastore_id      = "vmstore"
+    datastore_id      = "ceph-vm"
     file_format       = "raw"
     type              = "4m"
     pre_enrolled_keys = true # CRITICAL: This prevents the 'destroy/replace' action

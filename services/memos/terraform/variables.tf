@@ -28,7 +28,7 @@ variable "ssh_password" {
 }
 
 variable "target_node" {
-  description = "The Proxmox node where the VM/LXC will be installed (e.g., ilab-node-01)"
+  description = "The Proxmox node where the VM/LXC will be installed (e.g., proxmox-01)"
   type        = string
 }
 
@@ -36,9 +36,9 @@ variable "node_template_map" {
   description = "Map of Proxmox nodes to their specific template IDs"
   type        = map(number)
   default     = {
-    "ilab-node-01" = 1001
-    "ilab-node-02" = 1002
-    "ilab-node-03" = 1003
+    "proxmox-01" = 1009
+    "proxmox-02" = 1009
+    "proxmox-03" = 1009
   }
 }
 

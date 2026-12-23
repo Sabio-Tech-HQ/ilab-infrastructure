@@ -1,6 +1,6 @@
 resource "proxmox_virtual_environment_vm" "pbs" {
   name      = "pbs"
-  node_name = "ilab-node-03"
+  node_name = "proxmox-01"
   vm_id     = 900
   bios      = "seabios"
 
@@ -20,7 +20,7 @@ resource "proxmox_virtual_environment_vm" "pbs" {
   }
 
   disk {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     file_format  = "raw"
     interface    = "scsi0"
     size         = 32

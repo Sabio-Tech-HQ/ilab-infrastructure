@@ -1,6 +1,6 @@
 resource "proxmox_virtual_environment_vm" "devops" {
   name      = "devops"
-  node_name = "ilab-node-03"
+  node_name = "proxmox-03"
   vm_id     = 136
   bios      = "seabios"
 
@@ -29,7 +29,7 @@ resource "proxmox_virtual_environment_vm" "devops" {
 
   # Adding the disk block to match your storage setup
   disk {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     file_format  = "raw"
     interface    = "scsi0"
     size         = 100

@@ -1,6 +1,6 @@
 resource "proxmox_virtual_environment_vm" "ubuntu_template" {
   name      = "ubuntu-template"
-  node_name = "ilab-node-03"
+  node_name = "proxmox-03"
   vm_id     = 1009
   bios      = "ovmf"
 
@@ -20,7 +20,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_template" {
 
   # 1. The blank target hard drive for the installation
   disk {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
     interface    = "scsi0"
     size         = 20
     iothread     = true
@@ -36,7 +36,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_template" {
   }
   
   efi_disk { 
-    datastore_id      = "vmstore"
+    datastore_id      = "ceph-vm"
     file_format       = "raw" 
     pre_enrolled_keys = true 
     type              = "4m" 
@@ -52,7 +52,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_template" {
   }
 
   initialization {
-    datastore_id = "vmstore"
+    datastore_id = "ceph-vm"
 
     user_account {
       username = var.ssh_user
