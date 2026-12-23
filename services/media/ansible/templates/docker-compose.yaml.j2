@@ -38,8 +38,6 @@ services:
       - LOG_LEVEL=info
     networks:
       - docker_media_network
-    networks:
-      - media
 
   jackett:
     image: linuxserver/jackett:latest
@@ -78,7 +76,7 @@ services:
       - traefik_proxy
 
   radarr:
-    image: linuxserver/radarr:rollback-20261223
+    image: linuxserver/radarr:latest
     logging: *loki-logging
     container_name: radarr
     environment:
@@ -97,7 +95,7 @@ services:
       - traefik_proxy
 
   sonarr:
-    image: linuxserver/sonarr:rollback-20261223
+    image: linuxserver/sonarr:latest
     logging: *loki-logging
     container_name: sonarr
     environment:

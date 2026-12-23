@@ -27,6 +27,6 @@
     path: "{{ item.path }}"
     src: "//{{ jtnas_ip }}/{{ item.share }}"
     fstype: cifs
-    opts: "credentials=/root/.nas-credentials,uid=1000,gid=1000,rw,vers=3.0,nofail"
+    opts: "credentials=/root/.nas-credentials,uid=1000,gid=1000,rw,vers=3.0,nofail,_netdev,x-systemd.automount"
     state: mounted
   loop: "{{ storage_mounts }}"
