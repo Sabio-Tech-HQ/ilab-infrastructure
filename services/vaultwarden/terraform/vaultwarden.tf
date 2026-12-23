@@ -2,6 +2,16 @@ resource "proxmox_virtual_environment_vm" "vaultwarden_cluster" {
   count     = 3
   name      = "vaultwarden-0${count.index + 1}"
   # Live VM ids (restored estate): vaultwarden-01=112@proxmox-01, -02=129@proxmox-03, -03=128@proxmox-03.
+  # BIOS/machine must match the live (restored) VMs — ovmf/q35; a mismatch forces replacement.
+  bios    = "ovmf"
+  machine = "q35"
+  # Live VMs have an EFI disk (ovmf); not declaring it forces replacement.
+  efi_disk {
+    datastore_id      = "ceph-vm"
+    type              = "4m"
+    pre_enrolled_keys = true
+  }
+  description = "Managed by Terraform - Base Ubuntu Template."
   # node_name is single-valued with count (node drift is ignored below — HA moves them anyway).
   vm_id     = [112, 129, 128][count.index]
   node_name = "proxmox-03"

@@ -1,4 +1,6 @@
 resource "proxmox_virtual_environment_vm" "ubuntu_template" {
+  # VM 1009 is a TEMPLATE — must be declared or terraform forces replacement.
+  template = true
   name      = "ubuntu-template"
   node_name = "proxmox-03"
   vm_id     = 1009
