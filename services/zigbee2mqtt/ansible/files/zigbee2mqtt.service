@@ -1,0 +1,14 @@
+[Unit]
+Description=Zigbee2MQTT
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/npm start
+WorkingDirectory=/home/jthairu/zigbee2mqtt
+StandardOutput=inherit
+StandardError=inherit
+Restart=always
+user=jthairu
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,67 @@
+mqtt:
+  base_topic: zigbee2mqtt
+  server: mqtt://10.10.10.80:1883
+  user: {{ mqtt_user }}
+  password: {{ mqtt_password }}
+serial:
+  port: /dev/ttyUSB0
+  adapter: zstack
+frontend:
+  enabled: true
+  port: 8080
+  host: 0.0.0.0
+homeassistant:
+  enabled: true
+  experimental_event_entities: true
+  legacy_action_sensor: true
+version: 4
+devices:
+  '0x54ef44100081d1e6':
+    friendly_name: Upstairs Hallway Motion Sensor I
+  '0x54ef441000b63003':
+    friendly_name: Upstairs Hallway Motion Sensor II
+  '0x54ef44100081d5dd':
+    friendly_name: Upstairs Steps Motion Sensor I
+  '0x54ef441000821e23':
+    friendly_name: Basement Steps Motion Sensor I
+  '0x00158d000a9c90a9':
+    friendly_name: Deck Door Sensor
+  '0x00158d000a9c923b':
+    friendly_name: Courtyard Door Sensor
+  '0x54ef441000b62f45':
+    friendly_name: Basement Hallway Sensor I
+  '0x54ef44100081b72d':
+    friendly_name: Basement Door Motion Sensor
+  '0x54ef441000c40671':
+    friendly_name: Basement Exit Door Motion Sensor
+  '0x00158d000a9c90dc':
+    friendly_name: Basement Exit Door Sensor
+  '0x00158d000ada09c1':
+    friendly_name: Washer Power Sensor
+  '0x54ef441000c01eba':
+    friendly_name: Laundry Room Motion Sensor
+  '0x00158d008b10ef17':
+    friendly_name: Kitchen Sink Water Sensor
+  '0xc890a81eab350000':
+    friendly_name: Front Door Light
+  '0xffffb40e0603b2b1':
+    friendly_name: Kitchen TV Plug
+  '0xffffb40e06052507':
+    friendly_name: Kitchen Speaker Plug
+  '0xb4e842873e410000':
+    friendly_name: Basement Hallway Bulb II
+  '0xb40ecfd25c880000':
+    friendly_name: Deck Door Light
+  '0xc890a81f3ce70000':
+    friendly_name: Upstairs Hallway Bulb I
+  '0xc890a81f7cc70000':
+    friendly_name: Upstairs Hallway Bulb II
+  '0x00158d008c7bd7f0':
+    friendly_name: Dryer Heat Sensor
+  '0x00158d000abd5ac8':
+    friendly_name: Front Door Sensor
+health:
+  reset_on_check: true
+  interval: 5
+advanced:
+  log_level: info

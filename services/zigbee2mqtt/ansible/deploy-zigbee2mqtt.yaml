@@ -1,0 +1,42 @@
+---
+- name: Deploy Zigbee2MQTT (raspberrypi, 10.10.10.75)
+  hosts: zigbee2mqtt
+  become: true
+
+  vars:
+    mqtt_user: "{{ lookup('community.general.bitwarden', 'zigbee-ansible', field='mqtt_user') | first }}"
+    mqtt_password: "{{ lookup('community.general.bitwarden', 'zigbee-ansible', field='mqtt_password') | first }}"
+
+  handlers:
+    - name: restart zigbee2mqtt
+      ansible.builtin.systemd:
+        name: zigbee2mqtt
+        state: restarted
+        daemon_reload: true
+
+  tasks:
+    - name: Zigbee2MQTT configuration (template is the source of truth)
+      ansible.builtin.template:
+        src: templates/configuration.yaml.j2
+        dest: /home/jthairu/zigbee2mqtt/data/configuration.yaml
+        mode: "0644"
+        backup: true
+        # no_log: the file embeds MQTT credentials — ansible --diff would print them
+        no_log: true
+      notify: restart zigbee2mqtt
+
+    # NOTE: the unit file contains a lowercase "user=jthairu" directive — systemd
+    # ignores it, so the service actually runs as root. Faithful copy, kept as-is
+    # deliberately (fixing it needs dialout-group verification first).
+    - name: Zigbee2MQTT systemd unit
+      ansible.builtin.copy:
+        src: files/zigbee2mqtt.service
+        dest: /etc/systemd/system/zigbee2mqtt.service
+        mode: "0644"
+      notify: restart zigbee2mqtt
+
+    - name: Zigbee2MQTT service enabled and running
+      ansible.builtin.systemd:
+        name: zigbee2mqtt
+        state: started
+        enabled: true

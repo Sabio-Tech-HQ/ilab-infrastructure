@@ -1,0 +1,73 @@
+---
+- name: Proxmox node NAS config (jtnas automounts + PVE CIFS storages)
+  # The load-bearing bits every node needs from the NAS:
+  #  - /root/.nas-credentials + the /mnt/jtnas-photo fstab automount (immich-01's mp0
+  #    mounts THROUGH this — it sat dead in HA error state for 2 days when this broke)
+  #  - the jtnas-backups / jtnas-archive PVE CIFS storages (backup targets)
+  # Run: cd services/proxmox/ansible && ansible-playbook -i ~/ilab-infrastructure/inventory.ini \
+  #        --vault-password-file ~/.ansible_vault_pass deploy-node-nas-config.yaml
+  hosts: proxmox_nodes
+
+  vars_files:
+    - "{{ playbook_dir }}/../../../ansible/vaults/legacy-vault.yml"
+
+  handlers:
+    - name: reload systemd units
+      ansible.builtin.command: systemctl daemon-reload
+
+  tasks:
+    - name: NAS credentials file (SMB)
+      ansible.builtin.copy:
+        content: "username=jthairu\npassword={{ nas_pass }}\n"
+        dest: /root/.nas-credentials
+        owner: root
+        group: root
+        mode: '0600'
+      # no_log: the content is the SMB password; --diff would print it
+      no_log: true
+
+    - name: photo automount directory
+      ansible.builtin.file:
+        path: /mnt/jtnas-photo
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: fstab — NAS photo share automount
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        line: "//10.10.10.95/photo /mnt/jtnas-photo cifs credentials=/root/.nas-credentials,ro,uid=0,gid=0,file_mode=0644,dir_mode=0755,vers=3.0,iocharset=utf8,nofail,_netdev,x-systemd.automount 0 0"
+        state: present
+      notify: reload systemd units
+
+    - name: verify — PVE CIFS storages present in storage.cfg
+      ansible.builtin.command: 'grep -c "^cifs: jtnas-" /etc/pve/storage.cfg'
+      register: storages
+      changed_when: false
+      failed_when: storages.stdout | int < 2
+
+    - name: stat — storage credential files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/pve/priv/storage/jtnas-backups.pw
+        - /etc/pve/priv/storage/jtnas-archive.pw
+      register: pwfiles
+
+    - name: verify — storage credential files exist, root-owned, 0600
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.mode == '0600'
+          - item.stat.pw_name == 'root'
+        quiet: true
+      loop: "{{ pwfiles.results }}"
+      loop_control:
+        label: "{{ item.stat.path | default(item.item) }}"
+
+    - name: verify — the photo automount actually answers (the immich-01 killer)
+      ansible.builtin.shell: timeout 30 ls /mnt/jtnas-photo | head -1
+      register: photols
+      changed_when: false
+      failed_when: photols.rc != 0
