@@ -78,7 +78,7 @@ services:
       - traefik_proxy
 
   radarr:
-    image: linuxserver/radarr:latest
+    image: linuxserver/radarr:rollback-20261223
     logging: *loki-logging
     container_name: radarr
     environment:
@@ -97,7 +97,7 @@ services:
       - traefik_proxy
 
   sonarr:
-    image: linuxserver/sonarr:latest
+    image: linuxserver/sonarr:rollback-20261223
     logging: *loki-logging
     container_name: sonarr
     environment:
