@@ -95,7 +95,7 @@
         content: |
           services:
             penpot-frontend:
-              image: penpotapp/frontend:latest
+              image: penpotapp/frontend:2.19.5
               container_name: penpot-frontend
               restart: unless-stopped
               depends_on:
@@ -109,7 +109,7 @@
                 PENPOT_EXPORTER_URI: "http://penpot-exporter:6061"
 
             penpot-backend:
-              image: penpotapp/backend:latest
+              image: penpotapp/backend:2.19.5
               container_name: penpot-backend
               restart: unless-stopped
 
@@ -126,7 +126,7 @@
                 PENPOT_REDIS_URI: "redis://penpot-valkey/0"
 
             penpot-exporter:
-              image: penpotapp/exporter:latest
+              image: penpotapp/exporter:2.19.5
               container_name: penpot-exporter
               restart: unless-stopped
               environment:

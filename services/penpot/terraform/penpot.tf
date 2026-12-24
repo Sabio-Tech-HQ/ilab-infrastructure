@@ -19,7 +19,7 @@ resource "proxmox_virtual_environment_container" "penpot" {
   }
 
   memory {
-    dedicated = 4096
+    dedicated = 6144
   }
 
   features {
