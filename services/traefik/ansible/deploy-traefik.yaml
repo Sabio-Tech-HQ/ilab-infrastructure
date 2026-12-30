@@ -139,6 +139,14 @@
       vars:
         traefik_auth_password: "{{ lookup('community.general.bitwarden', 'traefik-ansible', field='traefik_auth_password') }}"
 
+    # 2026-12-28: the *.mwakilishi.com routers were retired; the *.sabiotechhq.com routers live in their own
+    # hand-maintained file (sb-ai has the ai-auth login, sb-immich also answers photos.sabiotechhq.com).
+    - name: Deploy Traefik *.sabiotechhq.com routers (sabiotechhq.yml)
+      ansible.builtin.template:
+        src: templates/sabiotechhq.yml.j2
+        dest: "{{ traefik_dir }}/dynamic/sabiotechhq.yml"
+        mode: '0644'
+
     - name: Deploy Docker Compose for Traefik
       ansible.builtin.template:
         src: templates/docker-compose.yml.j2

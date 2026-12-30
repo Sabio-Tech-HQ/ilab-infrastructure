@@ -3,7 +3,8 @@
   hosts: pihole-01
   become: true
   vars:
-    # sudo on the Pi needs the password (vault item 'pihole 53' — same as the Pi-hole web/API password)
-    ansible_become_password: "{{ lookup('community.general.bitwarden', 'pihole 53', field='password') }}"
+    # sudo on the Pi needs the password (vault item 'pihole 53' — same as the Pi-hole web/API password).
+    # The lookup returns a LIST; without `| first` become gets "['…']" and sudo rejects it.
+    ansible_become_password: "{{ lookup('community.general.bitwarden', 'pihole 53', field='password') | first }}"
   roles:
     - pihole

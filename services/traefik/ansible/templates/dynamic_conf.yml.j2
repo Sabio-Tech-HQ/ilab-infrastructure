@@ -1,5 +1,11 @@
 http:
   middlewares:
+    # 2026-12-26: opencode web (devops :4096) has no login of its own; this middleware is its login.
+    ai-auth:
+      basicAuth:
+        users:
+          - "jthairu:$apr1$cIlZar3r$E1ZLHDKlgJsM2v.bx9okA."
+
     https-redirect:
       redirectScheme:
         scheme: https
@@ -10,6 +16,12 @@ http:
         customRequestHeaders:
           X-Forwarded-Proto: "https"
 
+    opencode-redirect:
+      redirectRegex:
+        regex: "https://opencode\\.sabiotechhq\\.com(.*)"
+        replacement: "https://ai.sabiotechhq.com${1}"
+        permanent: true
+
   serversTransports:
     unifi-transport:
       insecureSkipVerify: true
@@ -18,6 +30,8 @@ http:
       insecureSkipVerify: true
 
   routers:
+    # 2026-12-28: the *.mwakilishi.com routers were removed (31 of them). *.sabiotechhq.com routers live in
+    # sabiotechhq.yml (hand-maintained). Only the HTTP->HTTPS catch-all is kept here.
     http-catchall:
       rule: "HostRegexp(`{host:.+}`)"
       entryPoints:
@@ -26,257 +40,8 @@ http:
         - https-redirect
       service: noop@internal
 
-    traefik-dashboard:
-      rule: Host(`traefik.mwakilishi.com`)
-      entryPoints:
-        - websecure
-      service: api@internal
-      tls:
-        certResolver: route53_aws
-
-    pihole01:
-      rule: Host(`pihole01.mwakilishi.com`)
-      entryPoints:
-        - websecure
-      service: pihole01-service
-      tls:
-        certResolver: route53_aws
-
-    pihole02:
-      rule: Host(`pihole02.mwakilishi.com`)
-      entryPoints:
-        - websecure
-      service: pihole02-service
-      tls:
-        certResolver: route53_aws
-
-    pihole03:
-      rule: Host(`pihole03.mwakilishi.com`)
-      entryPoints:
-        - websecure
-      service: pihole03-service
-      tls:
-        certResolver: route53_aws
-
-    hass:
-      rule: "Host(`hass.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: hass-service
-      tls:
-        certResolver: route53_aws
-
-    zigbee:
-      rule: "Host(`zigbee.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: zigbee-service
-      tls:
-        certResolver: route53_aws
-
-    unifi:
-      rule: "Host(`unifi.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: unifi-service
-      tls:
-        certResolver: route53_aws
-
-    radarr:
-      rule: "Host(`radarr.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: radarr-service
-      tls:
-        certResolver: route53_aws
-
-    sonarr:
-      rule: "Host(`sonarr.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: sonarr-service
-      tls:
-        certResolver: route53_aws
-
-    lidarr:
-      rule: "Host(`lidarr.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: lidarr-service
-      tls:
-        certResolver: route53_aws
-
-    nzbget:
-      rule: "Host(`nzbget.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: nzbget-service
-      tls:
-        certResolver: route53_aws
-
-    plex:
-      rule: "Host(`plex.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: plex-service
-      tls:
-        certResolver: route53_aws
-
-    jellyfin:
-      rule: "Host(`jellyfin.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: jellyfin-service
-      tls:
-        certResolver: route53_aws
-
-    youtubedl:
-      rule: "Host(`youtubedl.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: youtubedl-service
-      tls:
-        certResolver: route53_aws
-
-    grafana:
-      rule: "Host(`grafana.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: grafana-service
-      tls:
-        certResolver: route53_aws
-
-    loki:
-      rule: "Host(`loki.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: loki-service
-      tls:
-        certResolver: route53_aws
-
-    vault:
-      rule: "Host(`vault.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: vault-service
-      tls:
-        certResolver: route53_aws
-
-    ilab1:
-      rule: "Host(`ilab1.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: ilab1-service
-      tls:
-        certResolver: route53_aws
-
-    ilab2:
-      rule: "Host(`ilab2.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: ilab2-service
-      tls:
-        certResolver: route53_aws
-
-    ilab3:
-      rule: "Host(`ilab3.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: ilab3-service
-      tls:
-        certResolver: route53_aws
-
-    kibana:
-      rule: "Host(`kibana.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: kibana-service
-      tls:
-        certResolver: route53_aws
-
-    memos:
-      rule: "Host(`memos.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: memos-service
-      tls:
-        certResolver: route53_aws
-
-    maxscale:
-      rule: "Host(`maxscale.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: maxscale-service
-      tls:
-        certResolver: route53_aws
-
-    # The AI entry point is OpenCode (devops VM :4096). The Open WebUI
-    # fallback moved to webui.mwakilishi.com; opencode.* now redirects here.
-    ai:
-      rule: "Host(`ai.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: opencode-service
-      tls:
-        certResolver: route53_aws
-
-    webui:
-      rule: "Host(`webui.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: ai-service
-      tls:
-        certResolver: route53_aws
-
-    # opencode.mwakilishi.com now lives on AWS (Route53 -> 34.200.25.124).
-    # Router + permanent redirect removed 2026-10-16; keeping the host on the
-    # home traefik only re-poisoned browsers with cached 301s to ai.mwakilishi.com.
-
-    ittools:
-      rule: "Host(`ittools.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: ittools-service
-      tls:
-        certResolver: route53_aws
-
-    penpot:
-      rule: "Host(`penpot.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: penpot-service
-      tls:
-        certResolver: route53_aws
-
-    paperless:
-      rule: "Host(`paperless.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: paperless-service
-      tls:
-        certResolver: route53_aws
-
-    skins:
-      rule: "Host(`skins.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: skins-service
-      tls:
-        certResolver: route53_aws
-    chezagolf:
-      rule: "Host(`chezagolf.mwakilishi.com`)"
-      entryPoints:
-        - websecure
-      service: chezagolf-service
-      tls:
-        certResolver: route53_aws
-
   services:
 
-    chezagolf-service:
-      loadBalancer:
-        servers:
-          - url: "http://10.10.10.216:3001/"
 
     skins-service:
       loadBalancer:
@@ -326,7 +91,7 @@ http:
     pihole01-service:
       loadBalancer:
         servers:
-          - url: "http://10.10.10.11/admin"
+          - url: "http://10.10.10.53/admin"
         passHostHeader: true
 
     pihole02-service:
@@ -410,7 +175,7 @@ http:
     vault-service:
       loadBalancer:
         servers:
-          - url: "http://10.10.10.200:80"
+          - url: "http://10.10.10.207:80"
 
     ilab1-service:
       loadBalancer:
@@ -432,3 +197,8 @@ http:
           - url: "https://10.10.10.103:8006"
         passHostHeader: true
         serversTransport: proxmox-transport
+
+    immich-service:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.10.93:2283"

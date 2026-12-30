@@ -1,10 +1,15 @@
 #!/bin/bash
+# Push Traefik's certificates and configuration from the primary (this node) to the replicas, then restart them there.
+# (2026-12-17: originally only acme.json was synced and the replicas had an empty dynamic config, so a VIP failover served nothing.)
 ACME_PATH="{{ traefik_dir }}/acme.json"
 NODES=({% for host in groups['traefik_nodes'] %}{% if host != inventory_hostname %}"{{ hostvars[host]['ansible_host'] | default(host) }}" {% endif %}{% endfor %})
+SSH="ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10"
 
 chmod 600 "$ACME_PATH"
-
 for node in "${NODES[@]}"; do
-    rsync -avz -e "ssh -o StrictHostKeyChecking=no" "$ACME_PATH" "root@$node:$ACME_PATH"
-    ssh root@$node "chmod 600 $ACME_PATH && cd {{ traefik_dir }} && docker compose restart"
+    $SSH "root@$node" "mkdir -p {{ traefik_dir }}/dynamic {{ traefik_dir }}/certs" || { echo "$node: unreachable"; continue; }
+    rsync -az -e "$SSH" --include='*.yml' --exclude='*' {{ traefik_dir }}/dynamic/ "root@$node:{{ traefik_dir }}/dynamic/"
+    rsync -az -e "$SSH" "$ACME_PATH" "root@$node:$ACME_PATH"
+    rsync -az -e "$SSH" {{ traefik_dir }}/certs/ "root@$node:{{ traefik_dir }}/certs/"
+    $SSH "root@$node" "chmod 600 $ACME_PATH {{ traefik_dir }}/certs/*.key 2>/dev/null; cd {{ traefik_dir }} && docker compose restart"
 done

@@ -1,0 +1,216 @@
+# Hand-maintained since 2026-12-28: this file is the source of truth for the *.sabiotechhq.com routers.
+# Do NOT regenerate it (gen-sabiotechhq.py is retired) and do not derive it from dynamic_conf.yml.
+# The services and middlewares it references live in dynamic_conf.yml (same file provider).
+# 2026-12-28: sb-ai carries the ai-auth basic-auth login; sb-immich also answers photos.sabiotechhq.com.
+# Cert: wildcard via lego (lego-sabiotechhq.sh).
+tls:
+  certificates:
+  - certFile: /etc/traefik/certs/sabiotechhq.crt
+    keyFile: /etc/traefik/certs/sabiotechhq.key
+http:
+  routers:
+    sb-traefik-dashboard:
+      rule: Host(`traefik.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: api@internal
+      tls: {}
+    sb-pihole01:
+      rule: Host(`pihole01.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: pihole01-service
+      tls: {}
+    sb-pihole02:
+      rule: Host(`pihole02.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: pihole02-service
+      tls: {}
+    sb-pihole03:
+      rule: Host(`pihole03.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: pihole03-service
+      tls: {}
+    sb-hass:
+      rule: Host(`hass.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: hass-service
+      tls: {}
+    sb-zigbee:
+      rule: Host(`zigbee.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: zigbee-service
+      tls: {}
+    sb-unifi:
+      rule: Host(`unifi.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: unifi-service
+      tls: {}
+    sb-radarr:
+      rule: Host(`radarr.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: radarr-service
+      tls: {}
+    sb-sonarr:
+      rule: Host(`sonarr.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: sonarr-service
+      tls: {}
+    sb-lidarr:
+      rule: Host(`lidarr.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: lidarr-service
+      tls: {}
+    sb-nzbget:
+      rule: Host(`nzbget.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: nzbget-service
+      tls: {}
+    sb-plex:
+      rule: Host(`plex.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: plex-service
+      tls: {}
+    sb-jellyfin:
+      rule: Host(`jellyfin.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: jellyfin-service
+      tls: {}
+    sb-youtubedl:
+      rule: Host(`youtubedl.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: youtubedl-service
+      tls: {}
+    sb-grafana:
+      rule: Host(`grafana.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: grafana-service
+      tls: {}
+    sb-loki:
+      rule: Host(`loki.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: loki-service
+      tls: {}
+    sb-vault:
+      rule: Host(`vault.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: vault-service
+      tls: {}
+    sb-ilab1:
+      rule: Host(`ilab1.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: ilab1-service
+      tls: {}
+    sb-ilab2:
+      rule: Host(`ilab2.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: ilab2-service
+      tls: {}
+    sb-ilab3:
+      rule: Host(`ilab3.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: ilab3-service
+      tls: {}
+    sb-kibana:
+      rule: Host(`kibana.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: kibana-service
+      tls: {}
+    sb-memos:
+      rule: Host(`memos.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: memos-service
+      tls: {}
+    sb-maxscale:
+      rule: Host(`maxscale.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: maxscale-service
+      tls: {}
+    sb-ai:
+      rule: Host(`ai.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: opencode-service
+      tls: {}
+      middlewares:
+      - ai-auth
+    sb-webui:
+      rule: Host(`webui.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: ai-service
+      tls: {}
+    sb-opencode:
+      rule: Host(`opencode.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: noop@internal
+      tls: {}
+      middlewares:
+      - opencode-redirect
+    sb-ittools:
+      rule: Host(`ittools.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: ittools-service
+      tls: {}
+    sb-penpot:
+      rule: Host(`penpot.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: penpot-service
+      tls: {}
+    sb-paperless:
+      rule: Host(`paperless.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: paperless-service
+      tls: {}
+    sb-skins:
+      rule: Host(`skins.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: skins-service
+      tls: {}
+    sb-airflow:
+      rule: Host(`airflow.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: airflow-service
+      tls: {}
+    sb-immich:
+      rule: Host(`immich.sabiotechhq.com`) || Host(`photos.sabiotechhq.com`)
+      entryPoints:
+      - websecure
+      service: immich-service
+      tls: {}
+  services:
+    airflow-service:
+      loadBalancer:
+        servers:
+        - url: http://10.10.10.210:8080
+    immich-service:
+      loadBalancer:
+        servers:
+        - url: http://10.10.10.93:2283
