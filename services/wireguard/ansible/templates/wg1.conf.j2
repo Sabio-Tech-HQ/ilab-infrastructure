@@ -8,6 +8,7 @@ PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACC
 [Peer]
 # {{ aws_peer_name }}
 PublicKey = {{ aws_peer_pubkey }}
+PresharedKey = {{ s2s_preshared_key.content | b64decode | trim }}
 Endpoint = {{ aws_peer_endpoint }}
 AllowedIPs = 10.20.20.2/32, 172.31.0.0/16
 PersistentKeepalive = 25

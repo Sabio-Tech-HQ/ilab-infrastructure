@@ -4,6 +4,8 @@
   vars:
     server_public_endpoint: "{{ wireguard_public_endpoint | default('69.255.76.106:51820') }}"
     server_wg_ip: "10.20.10.1"
+    # LAN Pi-hole VIP (was 1.1.1.1 until 2026-12-28); road-warrior clients are full-tunnel
+    client_dns: "{{ wireguard_client_dns | default('10.10.10.10') }}"
     wireguard_peers:
       - name: "phone-jthairu"
         ip: "10.20.10.2/32"
@@ -16,6 +18,11 @@
         umask 077
         if [ ! -f /etc/wireguard/{{ item.name }}_private.key ]; then
           wg genkey | tee /etc/wireguard/{{ item.name }}_private.key | wg pubkey > /etc/wireguard/{{ item.name }}_public.key
+        fi
+        # Every peer carries a preshared key (added 2026-12-28): a leaked private key alone is then useless.
+        if [ ! -f /etc/wireguard/{{ item.name }}.psk ]; then
+          wg genpsk > /etc/wireguard/{{ item.name }}.psk
+          chmod 600 /etc/wireguard/{{ item.name }}.psk
         fi
       loop: "{{ wireguard_peers }}"
 
@@ -36,6 +43,14 @@
       register: peer_privkeys
       loop: "{{ wireguard_peers }}"
 
+    - name: Read Peer Preshared Keys
+      ansible.builtin.slurp:
+        src: "/etc/wireguard/{{ item.name }}.psk"
+      register: peer_psks
+      loop: "{{ wireguard_peers }}"
+
+    # PSKs are written INLINE on purpose: this wg-quick's `strip` passes a path-form PresharedKey
+    # through unresolved, which makes the `strip | wg syncconf` handler below fail.
     - name: Add Peers to Server Config
       ansible.builtin.blockinfile:
         path: /etc/wireguard/wg0.conf
@@ -43,6 +58,7 @@
         block: |
           [Peer]
           PublicKey = {{ (peer_pubkeys.results | selectattr('item.name', 'equalto', item.name) | first).content | b64decode | trim }}
+          PresharedKey = {{ (peer_psks.results | selectattr('item.name', 'equalto', item.name) | first).content | b64decode | trim }}
           AllowedIPs = {{ item.ip }}
       loop: "{{ wireguard_peers }}"
       notify: Sync WireGuard
@@ -54,10 +70,11 @@
           [Interface]
           PrivateKey = {{ (peer_privkeys.results | selectattr('item.name', 'equalto', item.name) | first).content | b64decode | trim }}
           Address = {{ item.ip }}
-          DNS = 1.1.1.1
+          DNS = {{ client_dns }}
 
           [Peer]
           PublicKey = {{ server_pubkey.content | b64decode | trim }}
+          PresharedKey = {{ (peer_psks.results | selectattr('item.name', 'equalto', item.name) | first).content | b64decode | trim }}
           Endpoint = {{ server_public_endpoint }}
           AllowedIPs = 0.0.0.0/0
           PersistentKeepalive = 25
