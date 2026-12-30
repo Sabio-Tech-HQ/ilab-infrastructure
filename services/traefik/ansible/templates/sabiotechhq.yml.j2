@@ -1,7 +1,7 @@
 # Hand-maintained since 2026-12-28: this file is the source of truth for the *.sabiotechhq.com routers.
 # Do NOT regenerate it (gen-sabiotechhq.py is retired) and do not derive it from dynamic_conf.yml.
 # The services and middlewares it references live in dynamic_conf.yml (same file provider).
-# 2026-12-28: sb-ai carries the ai-auth basic-auth login; sb-immich also answers photos.sabiotechhq.com.
+# 2026-12-30: sb-ai no longer carries ai-auth - opencode v2 has its own HTTP Basic login (user `opencode`) and two Basic-auth layers cannot share the one Authorization header. The middleware definition stays in dynamic_conf.yml; re-attach with `middlewares: [ai-auth]` to revert. sb-immich also answers photos.sabiotechhq.com.
 # Cert: wildcard via lego (lego-sabiotechhq.sh).
 tls:
   certificates:
@@ -153,8 +153,6 @@ http:
       - websecure
       service: opencode-service
       tls: {}
-      middlewares:
-      - ai-auth
     sb-webui:
       rule: Host(`webui.sabiotechhq.com`)
       entryPoints:

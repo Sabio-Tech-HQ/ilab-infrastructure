@@ -140,7 +140,10 @@
         traefik_auth_password: "{{ lookup('community.general.bitwarden', 'traefik-ansible', field='traefik_auth_password') }}"
 
     # 2026-12-28: the *.mwakilishi.com routers were retired; the *.sabiotechhq.com routers live in their own
-    # hand-maintained file (sb-ai has the ai-auth login, sb-immich also answers photos.sabiotechhq.com).
+    # hand-maintained file (sb-immich also answers photos.sabiotechhq.com).
+    # 2026-12-30: sb-ai no longer carries the ai-auth middleware - opencode v2 has its own HTTP Basic login
+    # (user `opencode`) and two Basic-auth layers cannot share the one Authorization header. The middleware
+    # definition stays in dynamic_conf.yml; re-attach with `middlewares: [ai-auth]` on sb-ai to revert.
     - name: Deploy Traefik *.sabiotechhq.com routers (sabiotechhq.yml)
       ansible.builtin.template:
         src: templates/sabiotechhq.yml.j2
